@@ -107,8 +107,15 @@ section{margin-top:44px}
 .week-card h3{margin:0;font-size:1.02rem;line-height:1.4}
 .week-card .outcome{margin:0;font-size:.86rem;color:var(--muted);flex:1}
 .week-meta{display:flex;gap:12px;font-size:.78rem;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px}
-.week-actions{display:flex;gap:8px;margin-top:4px}
+.week-actions{display:flex;gap:8px;margin-top:4px;flex-wrap:wrap}
 .week-actions .btn{flex:1;justify-content:center;font-size:.86rem;padding:9px 10px}
+.btn-orig{background:var(--amber-soft);color:var(--amber);border:1px solid color-mix(in srgb,var(--amber) 40%,transparent);text-decoration:none}
+.btn-orig:hover{border-color:var(--amber)}
+.week-actions .btn-orig{flex:1 1 100%}
+.orig-guide{background:var(--amber-soft);border:1px solid color-mix(in srgb,var(--amber) 35%,transparent);border-radius:14px;padding:14px 16px;margin:0 0 16px;font-size:.9rem}
+.orig-guide b{color:var(--amber)}
+.orig-guide ol{margin:8px 0 0;padding-left:1.3em}
+.orig-guide li{margin-bottom:3px}
 .done-badge{font-size:.72rem;font-weight:700;color:var(--teal)}
 
 /* detail panel */
@@ -298,7 +305,16 @@ footer a{font-weight:600}
   <!-- WEEKS -->
   <section id="weeks">
     <div class="sec-head"><span class="no">02</span><h2>課程地圖：5 個階段，12 週</h2></div>
-    <p class="sec-sub">先用階段篩選看路線，點任一週的「開啟講義」可直接進入原本的每週講義；點「看本週模板」，下方會展開那一週的完整學習模板：學完能做到什麼、核心觀念、練習菜單、常見錯誤與過關檢核。卡片標題與講義內容已逐週對齊。</p>
+    <p class="sec-sub">先用階段篩選看路線，再點任一週的「看本週模板」，下方會展開那一週的完整學習模板：學完能做到什麼、核心觀念、練習菜單、常見錯誤與過關檢核。想看你原本的講義，點卡片下方的橘色「原講義」按鈕即可。</p>
+
+    <div class="orig-guide">
+      <b>想看原本的講義內容？這樣點：</b>
+      <ol>
+        <li>找到你要看的那一週卡片（例如第 5 週）。</li>
+        <li>點卡片下方橘色的<b>「原講義：開啟第 ○ 週 ↗」</b>，就會在新分頁直接打開你原站那一週的講義頁（week1.html～week12.html），不用再從原站首頁一頁頁找。</li>
+        <li>「看本週模板」是留在這一頁看整理後的練習菜單；「原講義」才是連到你原本 GitHub Pages 的完整內容，兩個不要搞混。</li>
+      </ol>
+    </div>
 
     <div class="phases" id="phases" role="group" aria-label="階段篩選"></div>
 
@@ -537,9 +553,9 @@ function renderWeeks(){
       '<p class="outcome">'+w.outcome+'</p>'+
       '<div class="week-meta"><span>每日 '+w.mins+' 分鐘</span><span>起步 '+w.bpm+' BPM</span>'+(done[w.n]?'<span class="done-badge">✓ 已完成</span>':'')+'</div>'+
       '<div class="week-actions">'+
-        '<a class="btn btn-amber" href="week'+w.n+'.html">開啟講義</a>'+
         '<button class="btn btn-line" type="button" data-act="detail">看本週模板</button>'+
         '<button class="btn '+(done[w.n]?'btn-line':'btn-teal')+'" type="button" data-act="toggle">'+(done[w.n]?'取消完成':'標記完成')+'</button>'+
+        '<a class="btn btn-orig" href="https://cjwang0953-cmyk.github.io/guitar-class/week'+w.n+'.html" target="_blank" rel="noopener">原講義：開啟第 '+w.n+' 週 ↗</a>'+
       '</div>';
     card.querySelector('[data-act="detail"]').addEventListener('click', function(){ showDetail(w.n); });
     card.querySelector('[data-act="toggle"]').addEventListener('click', function(){
@@ -568,7 +584,7 @@ function showDetail(n){
     '</div>'+
     '<div style="margin-top:18px;display:flex;gap:8px;flex-wrap:wrap">'+
       '<button class="btn '+(done[n]?'btn-line':'btn-teal')+'" type="button" id="detailToggle">'+(done[n]?'取消標記完成':'✓ 標記本週完成')+'</button>'+
-      '<a class="btn btn-amber" href="week'+n+'.html">開啟第 '+n+' 週講義 ↗</a>'+
+      '<a class="btn btn-orig" href="https://cjwang0953-cmyk.github.io/guitar-class/week'+n+'.html" target="_blank" rel="noopener">開啟第 '+n+' 週原講義 ↗</a>'+
     '</div>';
   d.classList.add('open');
   document.getElementById('detailToggle').addEventListener('click', function(){
