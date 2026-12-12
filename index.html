@@ -298,7 +298,7 @@ footer a{font-weight:600}
   <!-- WEEKS -->
   <section id="weeks">
     <div class="sec-head"><span class="no">02</span><h2>課程地圖：5 個階段，12 週</h2></div>
-    <p class="sec-sub">先用階段篩選看路線，再點任一週的「看本週模板」，下方會展開那一週的完整學習模板：學完能做到什麼、核心觀念、練習菜單、常見錯誤與過關檢核。卡片標題與講義內容已逐週對齊。</p>
+    <p class="sec-sub">先用階段篩選看路線，點任一週的「開啟講義」可直接進入原本的每週講義；點「看本週模板」，下方會展開那一週的完整學習模板：學完能做到什麼、核心觀念、練習菜單、常見錯誤與過關檢核。卡片標題與講義內容已逐週對齊。</p>
 
     <div class="phases" id="phases" role="group" aria-label="階段篩選"></div>
 
@@ -537,6 +537,7 @@ function renderWeeks(){
       '<p class="outcome">'+w.outcome+'</p>'+
       '<div class="week-meta"><span>每日 '+w.mins+' 分鐘</span><span>起步 '+w.bpm+' BPM</span>'+(done[w.n]?'<span class="done-badge">✓ 已完成</span>':'')+'</div>'+
       '<div class="week-actions">'+
+        '<a class="btn btn-amber" href="week'+w.n+'.html">開啟講義</a>'+
         '<button class="btn btn-line" type="button" data-act="detail">看本週模板</button>'+
         '<button class="btn '+(done[w.n]?'btn-line':'btn-teal')+'" type="button" data-act="toggle">'+(done[w.n]?'取消完成':'標記完成')+'</button>'+
       '</div>';
@@ -567,7 +568,7 @@ function showDetail(n){
     '</div>'+
     '<div style="margin-top:18px;display:flex;gap:8px;flex-wrap:wrap">'+
       '<button class="btn '+(done[n]?'btn-line':'btn-teal')+'" type="button" id="detailToggle">'+(done[n]?'取消標記完成':'✓ 標記本週完成')+'</button>'+
-      '<a class="btn btn-line" href="https://cjwang0953-cmyk.github.io/guitar-class/" target="_blank" rel="noopener">開啟原站講義 ↗</a>'+
+      '<a class="btn btn-amber" href="week'+n+'.html">開啟第 '+n+' 週講義 ↗</a>'+
     '</div>';
   d.classList.add('open');
   document.getElementById('detailToggle').addEventListener('click', function(){
