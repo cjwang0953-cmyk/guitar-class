@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<title>吉他教學首頁原型 — 12 週系統課</title>
+<title>吉他系統課 — 12 週完整學習路線</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
@@ -36,7 +36,6 @@ a{color:var(--blue)}
 .topbar-in{max-width:1120px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .brand{font-family:"Noto Serif TC",serif;font-weight:900;font-size:1.05rem;letter-spacing:.02em}
 .brand em{font-style:normal;color:var(--amber)}
-.proto-tag{font-size:.72rem;font-weight:700;background:var(--amber);color:#fff;border-radius:999px;padding:3px 10px;letter-spacing:.06em}
 .nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
 .nav a{color:var(--ink);text-decoration:none;font-size:.88rem;font-weight:500;padding:8px 10px;border-radius:10px;min-height:2.25rem;display:inline-flex;align-items:center}
 .nav a:hover{background:var(--surface2)}
@@ -195,13 +194,6 @@ input[type=range]{width:100%;accent-color:var(--amber);min-height:2.25rem}
 .timer-face{font-variant-numeric:tabular-nums;font-family:"Noto Serif TC",serif;font-size:2.2rem;font-weight:900}
 .timer-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 
-/* changes */
-.changes{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.change{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
-.change h3{margin:0 0 5px;font-size:.98rem}
-.change h3 span{color:var(--amber);margin-right:8px;font-weight:900}
-.change p{margin:0;font-size:.87rem;color:var(--muted)}
-
 footer{margin-top:52px;border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:.86rem;display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between}
 footer a{font-weight:600}
 
@@ -224,7 +216,6 @@ footer a{font-weight:600}
   .hero-meta b{font-size:.88rem}
   .week-grid{grid-template-columns:1fr}
   .detail-grid{grid-template-columns:1fr}
-  .changes{grid-template-columns:1fr}
   .phases{grid-template-columns:1fr 1fr}
   .fb-cell{height:36px}
   .note-dot{width:24px;height:24px;font-size:.62rem}
@@ -241,12 +232,10 @@ footer a{font-weight:600}
 <header class="topbar">
   <div class="topbar-in">
     <span class="brand">吉他系統課 <em>12 週</em></span>
-    <span class="proto-tag">優化原型 v2</span>
     <nav class="nav" aria-label="頁面導覽">
       <a href="#progress">我的進度</a>
       <a href="#weeks">課程地圖</a>
       <a href="#tools">互動工具</a>
-      <a href="#changes">改版說明</a>
     </nav>
   </div>
 </header>
@@ -278,7 +267,7 @@ footer a{font-weight:600}
   <!-- PROGRESS -->
   <section id="progress">
     <div class="sec-head"><span class="no">01</span><h2>我的學習進度</h2></div>
-    <p class="sec-sub">原型示範：在每週卡片按下「標記完成」，進度會即時更新。正式版可再接帳號或本機紀錄，讓學生每天打開就看到自己走到哪。</p>
+    <p class="sec-sub">在每週卡片按下「標記完成」，進度會即時更新。每天打開就看到自己走到哪，下一步該練什麼一目了然。</p>
     <div class="progress-card">
       <div class="ring" id="ring"><div class="ring-in"><div><b id="ringPct">0%</b><br><span>課程完成</span></div></div></div>
       <div>
@@ -299,7 +288,7 @@ footer a{font-weight:600}
         </div>
       </div>
     </div>
-    <p class="session-note">※ 原型中的進度與計時只保留在目前頁面，重新整理後會重置。</p>
+    <p class="session-note">※ 進度與計時只記錄在目前這個頁面，重新整理後會從頭開始；練完記得先把本週完成到哪記下來。</p>
   </section>
 
   <!-- WEEKS -->
@@ -383,22 +372,8 @@ footer a{font-weight:600}
     </div>
   </section>
 
-  <!-- CHANGES -->
-  <section id="changes">
-    <div class="sec-head"><span class="no">04</span><h2>這一版原型改了什麼</h2></div>
-    <p class="sec-sub">對照原站（只有 12 張卡片總覽），這一版把首頁從「講義目錄」往「學生每天會打開的練習系統」推了一步：</p>
-    <div class="changes">
-      <div class="change"><h3><span>1</span>首頁先回答三個問題</h3><p>適合誰、12 週後能做到什麼、每週要花多少時間——陌生學生在第一屏就知道要不要跟這門課走下去。</p></div>
-      <div class="change"><h3><span>2</span>每週同一個學習模板</h3><p>每週固定有「能做到什麼／核心觀念／練習菜單（含分鐘與 BPM）／常見錯誤／過關檢核」，不再有的週只有知識、有的週只有作業。</p></div>
-      <div class="change"><h3><span>3</span>內容逐週對齊</h3><p>卡片標題、教學核心與實作重點重新核對過（例如第 4 週節奏、第 5 週五度圈），避免點進去和卡片寫的不一樣。</p></div>
-      <div class="change"><h3><span>4</span>看得見的進度</h3><p>完成度、目前階段、下一課和今日練習計時放在首頁上方，學生一進來就知道「今天練什麼」。</p></div>
-      <div class="change"><h3><span>5</span>互動工具變成主角</h3><p>互動指板、五度圈、節拍器直接放在首頁，對應第 4、5、8、12 週的練習，不用再翻講義找工具。</p></div>
-      <div class="change"><h3><span>6</span>手機先行排版</h3><p>卡片在手機上單欄堆疊、按鈕至少 44px 高、指板在小螢幕自動縮放，學生通勤時也能查音階、開節拍器。</p></div>
-    </div>
-  </section>
-
   <footer>
-    <span>吉他系統課 · 12 週首頁優化原型</span>
+    <span>吉他系統課 · 12 週完整課程</span>
     <span>
       <a href="https://cjwang0953-cmyk.github.io/guitar-class/" target="_blank" rel="noopener">原站：GitHub Pages 課程總覽 ↗</a>
       &nbsp;·&nbsp;
