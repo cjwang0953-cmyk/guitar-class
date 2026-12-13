@@ -84,7 +84,12 @@ section{margin-top:44px}
 .btn-sm{padding:8px 14px;min-height:2.5rem;font-size:.88rem}
 .btn-teal{background:var(--teal);color:#fff}
 .btn-line{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
-.session-note{font-size:.78rem;color:var(--muted);margin-top:14px}
+.session-note{font-size:.78rem;color:var(--muted);margin-top:10px}
+.progress-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+.save-status{font-size:.82rem;color:var(--teal);font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.save-status::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--teal);display:inline-block}
+.btn-reset-progress{background:transparent;color:var(--muted);border:1px solid var(--line);font-size:.82rem;padding:7px 12px;min-height:2.25rem}
+.btn-reset-progress:hover{color:#dc2626;border-color:#dc2626}
 
 /* phases */
 .phases{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
@@ -267,7 +272,7 @@ footer a{font-weight:600}
   <!-- PROGRESS -->
   <section id="progress">
     <div class="sec-head"><span class="no">01</span><h2>我的學習進度</h2></div>
-    <p class="sec-sub">在每週卡片按下「標記完成」，進度會即時更新。每天打開就看到自己走到哪，下一步該練什麼一目了然。</p>
+    <p class="sec-sub">在每週卡片按下「標記完成」，進度會即時更新並自動儲存在這台裝置的瀏覽器裡。重新整理或下次打開都還在，每天打開就看到自己走到哪，下一步該練什麼一目了然。</p>
     <div class="progress-card">
       <div class="ring" id="ring"><div class="ring-in"><div><b id="ringPct">0%</b><br><span>課程完成</span></div></div></div>
       <div>
@@ -288,7 +293,12 @@ footer a{font-weight:600}
         </div>
       </div>
     </div>
-    <p class="session-note">※ 進度與計時只記錄在目前這個頁面，重新整理後會從頭開始；練完記得先把本週完成到哪記下來。</p>
+    <div class="progress-actions">
+      <span class="save-status" id="saveStatus">進度會自動儲存在此裝置</span>
+      <button class="btn btn-reset-progress" type="button" id="resetProgressBtn">清除全部進度</button>
+      <span style="font-size:.78rem;color:var(--muted)">換裝置或清除瀏覽器資料後進度會重置，這是預覽版的本機儲存方式。</span>
+    </div>
+    <p class="session-note">※ 今日練習計時不會儲存，重新整理後會歸零；只有每週的完成狀態會被保留下來。</p>
   </section>
 
   <!-- WEEKS -->
@@ -455,10 +465,56 @@ var WEEKS = [
   warn:"常見錯誤：一次想背完所有把位。先把一組弦的 Drop 2 用熟，再擴到第二組，貪多反而全部不熟。", mins:20, bpm:"60"}
 ];
 
-/* ============ STATE (in-memory only) ============ */
+/* ============ STATE (persisted in browser) ============ */
+var STORAGE_KEY = 'guitar-class-progress-v1';
 var done = {};           // week n -> true
 var activePhase = 0;
 var selectedWeek = 8;
+function loadProgress(){
+  try{
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return;
+    var data = JSON.parse(raw);
+    if(data && Array.isArray(data.done)){
+      data.done.forEach(function(n){
+        var num = parseInt(n,10);
+        if(num>=1 && num<=12) done[num]=true;
+      });
+    }
+    if(data && data.selectedWeek){
+      var sw = parseInt(data.selectedWeek,10);
+      if(sw>=1 && sw<=12) selectedWeek = sw;
+    }
+  }catch(e){}
+}
+function saveProgress(){
+  try{
+    var arr = Object.keys(done).map(function(k){ return parseInt(k,10); }).sort(function(a,b){return a-b;});
+    var payload = { done: arr, selectedWeek: selectedWeek, updatedAt: new Date().toISOString() };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    var el = document.getElementById('saveStatus');
+    if(el){
+      var now = new Date();
+      var hh = now.getHours(), mm = now.getMinutes();
+      var label = (hh<10?'0':'')+hh+':'+(mm<10?'0':'')+mm;
+      el.textContent = arr.length ? ('已自動儲存 · ' + label + ' · 已完成 ' + arr.length + ' 週') : '已自動儲存 · 尚無完成紀錄';
+    }
+  }catch(e){
+    var el2 = document.getElementById('saveStatus');
+    if(el2) el2.textContent = '此瀏覽器不允許儲存，進度僅保留在目前頁面';
+  }
+}
+function updateSaveStatusInitial(){
+  var el = document.getElementById('saveStatus');
+  if(!el) return;
+  var count = Object.keys(done).length;
+  if(count>0){
+    el.textContent = '已載入儲存進度 · 已完成 ' + count + ' 週';
+  }else{
+    el.textContent = '進度會自動儲存在此裝置';
+  }
+}
+loadProgress();
 
 /* ============ PROGRESS ============ */
 function phaseNameFor(n){
@@ -535,7 +591,7 @@ function renderWeeks(){
     card.querySelector('[data-act="detail"]').addEventListener('click', function(){ showDetail(w.n); });
     card.querySelector('[data-act="toggle"]').addEventListener('click', function(){
       if(done[w.n]) delete done[w.n]; else done[w.n]=true;
-      renderProgress(); renderWeeks();
+      saveProgress(); renderProgress(); renderWeeks();
       if(selectedWeek===w.n) showDetail(w.n);
     });
     grid.appendChild(card);
@@ -544,6 +600,7 @@ function renderWeeks(){
 
 function showDetail(n){
   selectedWeek = n;
+  saveProgress();
   var w = WEEKS.filter(function(x){return x.n===n;})[0];
   var d = document.getElementById('detail');
   var menuRows = w.menu.map(function(m){ return '<tr><td>'+m[0]+'</td><td>'+m[1]+'</td><td>'+m[2]+'</td></tr>'; }).join('');
@@ -564,14 +621,45 @@ function showDetail(n){
   d.classList.add('open');
   document.getElementById('detailToggle').addEventListener('click', function(){
     if(done[n]) delete done[n]; else done[n]=true;
-    renderProgress(); renderWeeks(); showDetail(n);
+    saveProgress(); renderProgress(); renderWeeks(); showDetail(n);
   });
   d.scrollIntoView({behavior:'smooth', block:'nearest'});
 }
 renderWeeks();
 renderProgress();
-showDetail(8);
+updateSaveStatusInitial();
+showDetail(selectedWeek);
 document.getElementById('detail').classList.remove('open'); // start collapsed; opens on first click
+/* reset progress */
+(function(){
+  var btn = document.getElementById('resetProgressBtn');
+  if(!btn) return;
+  var armed = false, timer = null;
+  btn.addEventListener('click', function(){
+    if(!armed){
+      armed = true;
+      btn.textContent = '再按一次確認清除';
+      btn.style.color = '#dc2626';
+      btn.style.borderColor = '#dc2626';
+      timer = setTimeout(function(){ armed=false; btn.textContent='清除全部進度'; btn.style.color=''; btn.style.borderColor=''; }, 3500);
+      return;
+    }
+    clearTimeout(timer);
+    done = {};
+    try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
+    saveProgress();
+    // after clearing, saveProgress writes empty state; keep status clear
+    var el = document.getElementById('saveStatus');
+    if(el) el.textContent = '已清除進度 · 從第 1 週重新開始';
+    armed = false;
+    btn.textContent = '清除全部進度';
+    btn.style.color = ''; btn.style.borderColor = '';
+    renderProgress(); renderWeeks();
+    // if detail is open, refresh it
+    var d = document.getElementById('detail');
+    if(d && d.classList.contains('open')) showDetail(selectedWeek);
+  });
+})();
 
 /* ============ TOOL TABS ============ */
 document.querySelectorAll('.tool-tab').forEach(function(t){
