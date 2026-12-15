@@ -351,7 +351,7 @@ footer a{font-weight:600}
       <!-- Circle of fifths -->
       <div class="tool-pane" id="pane-cof">
         <h3>點一個調，看它的順階和弦</h3>
-        <p class="hint">配合第 5 週五度圈與 2-5-1：先選調，再看 I–ii–iii–IV–V–vi–vii° 的組成，伴奏和抓歌都從這裡出發。</p>
+        <p class="hint">配合第 5 週五度圈推導：先選調，再看 I–ii–iii–IV–V–vi–vii° 的組成，伴奏和抓歌都從這裡出發。</p>
         <div class="circle-wrap">
           <svg id="cof" viewBox="0 0 290 290" role="group" aria-label="五度圈"></svg>
           <div class="cof-info" id="cofInfo"></div>
@@ -400,7 +400,7 @@ footer a{font-weight:600}
 var PHASES = [
   {id:0, name:"全部", wk:"12 週", desc:"完整路線"},
   {id:1, name:"基礎建立", wk:"第 1–3 週", desc:"程度評估、音樂物理、音階與音程的語言"},
-  {id:2, name:"節奏與技巧", wk:"第 4–6 週", desc:"拍子穩定度、曲風節奏、手指獨立性"},
+  {id:2, name:"節奏與技巧", wk:"第 4–6 週", desc:"拍號與節奏、五度圈、手指獨立性"},
   {id:3, name:"指板系統", wk:"第 7–8 週", desc:"CAGED 與 Pattern 1–5，全指板巡航"},
   {id:4, name:"和聲與調式", wk:"第 9–10 週", desc:"分散和弦、音程系統與調式推算"},
   {id:5, name:"進階和弦", wk:"第 11–12 週", desc:"Triad 橫向走法、Drop 2 與 Shell chord"}
@@ -421,16 +421,16 @@ var WEEKS = [
   menu:[["C 大調單弦彈唱音名","8 分","60 BPM"],["全／半音聽辨（老師彈、學生答）","6 分","—"],["一度到八度音程口訣複誦","6 分","—"]],
   checks:["能背出 C 大調的全／半音位置","能分辨音程與音階的差別","能在第 5 弦彈出 C 大調音階並唱音名"],
   warn:"常見錯誤：只背指型不唱音名。音名跟不上，之後學 CAGED 會只記形狀、不懂位置。", mins:20, bpm:"60"},
- {n:4, phase:2, title:"節奏感訓練", tag:"節奏感訓練", outcome:"跟著節拍器穩定刷出 5 種曲風節奏，Down／Up 的方向不再亂掉。",
-  core:["拍速（Tempo）與拍號的關係","三連音與四連音的概念","曲風節奏：Folk Rock、Soul、Slow Rock、16 Beat、Shuffle"],
-  menu:[["悶音刷弦跟節拍器（Down/Up）","6 分","70 BPM"],["8 Beat Soul 節奏型","7 分","75 BPM"],["Shuffle 三連音律動","7 分","65 BPM"]],
-  checks:["70 BPM 下連續 32 小節不掉拍","能口述三連音與四連音差別","5 種曲風各能刷出 8 小節"],
-  warn:"常見錯誤：右手停下來等左手。節奏訓練的原則是手不中斷，寧可彈錯也不要停。", mins:20, bpm:"70"},
- {n:5, phase:2, title:"五度圈", tag:"五度圈", outcome:"看懂五度圈的排列邏輯，並用它推出任一調的順階和弦與 2-5-1。",
-  core:["音符時值認知與拍號對應","升（#）、降（b）、還原記號的應用","五度圈：順時針升一個 #、逆時針加一個 b"],
-  menu:[["五度圈默畫＋標記升降","6 分","—"],["C／G／D 三調順階和弦推導","8 分","—"],["2-5-1 和弦轉換（Dm7–G7–C）","6 分","65 BPM"]],
-  checks:["能在 1 分鐘內畫出五度圈","給任一調能推出順階和弦","能流暢轉換一組 2-5-1"],
-  warn:"常見錯誤：死背五度圈順序卻不會用。每一課都要回到「這個調的和弦是什麼」才算學會。", mins:20, bpm:"65"},
+ {n:4, phase:2, title:"拍號、節奏與音符實務", tag:"拍號與節奏", outcome:"看懂音符長度與拍號，能在 4/4 拍裡數拍、視譜，刷出常見的流行樂節奏型態。",
+  core:["基本音符長度與休止符的倍數關係","拍號的含義：每小節的拍數與計拍單位音符","4/4 拍正拍、反拍與常見節奏型態"],
+  menu:[["音符長度對照複誦（全音符到十六分音符）","5 分","—"],["4/4 拍節拍器數拍＋視譜卡點練習","8 分","70 BPM"],["常見刷奏型態與台灣常用節奏範例跟刷","7 分","70 BPM"]],
+  checks:["能說出音符長度之間的倍數關係","看到拍號能說出每小節幾拍、以什麼音符計拍","跟著節拍器在 4/4 拍刷完一組節奏型態不掉拍"],
+  warn:"常見錯誤：只靠感覺刷、不數拍。先把正拍與反拍數清楚，節奏型態才卡得準；遇到休止符與附點音符，更要把拍子數滿。", mins:20, bpm:"70"},
+ {n:5, phase:2, title:"五度圈推導", tag:"五度圈", outcome:"理解五度圈如何由完全五度上行排列，並推出各調的升記號與關係小調。",
+  core:["順時針為完全五度（P5）上行，逆時針看則是完全四度（P4）","每往順時針推進一個調，該大調音階的第 7 音升半音","升記號固定順序：♯F → ♯C → ♯G → ♯D → ♯A → ♯E → ♯B"],
+  menu:[["五度圈順時針默寫：C → G → D → A → E → B","7 分","—"],["對照推導各調組成音與關係小調","7 分","—"],["升記號順序複誦＋標記調號位置","6 分","—"]],
+  checks:["能順時針默寫五度圈到 B 調","給 C／G／D／A 任一調，能說出升記號的個數與位置","能背出升記號出現的固定順序"],
+  warn:"常見錯誤：死背五度圈的順序卻不懂推導。記住「往前推進一個調、第 7 音升半音」，升記號的順序自然就推得出來。", mins:20, bpm:"—"},
  {n:6, phase:2, title:"基本手指與 Picking", tag:"基本手指與 Picking", outcome:"四指獨立、交替撥弦穩定，能用固定原則自己安排手指練習。",
   core:["練習原則：跟著節奏、不間斷、慢速增加","蜘蛛走法與交錯爬格","無名指獨立性訓練"],
   menu:[["蜘蛛走法","5 分","60 BPM"],["交錯爬格＋依序練習","6 分","65 BPM"],["平移／跨格練習","5 分","60 BPM"],["交替 Picking 單音","4 分","70 BPM"]],
@@ -585,7 +585,7 @@ function renderWeeks(){
       '<div class="week-top"><span class="week-no">第 '+w.n+' 週</span><span class="tag">'+w.tag+'</span></div>'+
       '<h3>'+w.title+'</h3>'+
       '<p class="outcome">'+w.outcome+'</p>'+
-      '<div class="week-meta"><span>每日 '+w.mins+' 分鐘</span><span>起步 '+w.bpm+' BPM</span>'+(done[w.n]?'<span class="done-badge">✓ 已完成</span>':'')+'</div>'+
+      '<div class="week-meta"><span>每日 '+w.mins+' 分鐘</span><span>'+(w.bpm==='—'?'觀念推導週':'起步 '+w.bpm+' BPM')+'</span>'+(done[w.n]?'<span class="done-badge">✓ 已完成</span>':'')+'</div>'+
       '<div class="week-actions">'+
         '<button class="btn btn-line" type="button" data-act="detail">看本週模板</button>'+
         '<button class="btn '+(done[w.n]?'btn-line':'btn-teal')+'" type="button" data-act="toggle">'+(done[w.n]?'取消完成':'標記完成')+'</button>'+
