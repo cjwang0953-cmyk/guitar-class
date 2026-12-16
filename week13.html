@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中階第一週：7個步驟學習藍調音階 (Blues Scale) - 大/小調雙模式互動版</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #121212;
+            color: #e0e0e0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        input[type="radio"] {
+            display: none;
+        }
+
+        .slide-container {
+            width: 100%;
+            max-width: 1000px;
+            min-height: 620px;
+            background-color: #1e1e1e;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            padding: 30px 35px;
+            display: none;
+            flex-direction: column;
+            justify-content: space-between;
+            border: 1px solid #333;
+        }
+
+        /* 1~7 頁切換邏輯 */
+        #slide1:checked ~ .slide-1,
+        #slide2:checked ~ .slide-2,
+        #slide3:checked ~ .slide-3,
+        #slide4:checked ~ .slide-4,
+        #slide5:checked ~ .slide-5,
+        #slide6:checked ~ .slide-6,
+        #slide7:checked ~ .slide-7 {
+            display: flex;
+        }
+
+        h1 { color: #4da6ff; font-size: 2.1rem; margin-bottom: 8px; }
+        h2 { color: #ffb84d; font-size: 1.45rem; margin-bottom: 12px; border-bottom: 2px solid #333; padding-bottom: 6px; }
+        p { font-size: 0.95rem; line-height: 1.5; color: #cccccc; -webkit-user-select: text; user-select: text; }
+        strong { color: #ffffff; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.88rem; -webkit-user-select: text; user-select: text; }
+        th, td { border: 1px solid #333; padding: 8px 10px; text-align: left; }
+        th { background-color: #2a2a2a; color: #4da6ff; }
+        td { background-color: #181818; }
+        
+        .highlight-box { background-color: #2a2a2a; border-left: 4px solid #4da6ff; padding: 10px 14px; border-radius: 4px; margin-top: 10px; font-size: 0.9rem; -webkit-user-select: text; user-select: text; }
+        
+        .card-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 10px; }
+        .card { background: #252525; padding: 12px; border-radius: 8px; border: 1px solid #333; }
+        .card h3 { color: #4da6ff; font-size: 1rem; margin-bottom: 5px; }
+
+        /* 互動控制面板與指板區塊 */
+        .fretboard-control-panel {
+            background: #252525;
+            padding: 12px 18px;
+            border-radius: 8px;
+            border: 1px solid #333;
+            margin-bottom: 12px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .control-group label {
+            font-size: 0.88rem;
+            color: #ffb84d;
+            font-weight: bold;
+        }
+
+        select {
+            background-color: #121212;
+            color: #fff;
+            border: 1px solid #4da6ff;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.88rem;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .canvas-container {
+            width: 100%;
+            background-color: #181818;
+            border-radius: 8px;
+            border: 1px solid #333;
+            padding: 10px;
+            overflow-x: auto;
+        }
+
+        canvas {
+            display: block;
+            margin: 0 auto;
+        }
+
+        .legend-bar {
+            display: flex;
+            gap: 15px;
+            margin-top: 8px;
+            font-size: 0.85rem;
+            justify-content: center;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .dot-sample {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .badge {
+            display: inline-block;
+            background-color: #ffb84d;
+            color: #121212;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+
+        .blue-note-badge {
+            background-color: #4da6ff;
+            color: #ffffff;
+        }
+
+        /* 控制按鈕 */
+        .controls {
+            margin-top: 15px;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-btn {
+            background-color: #4da6ff;
+            color: #fff;
+            padding: 8px 20px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: inline-block;
+            transition: background-color 0.2s ease;
+        }
+
+        .nav-btn:hover { background-color: #3385ff; }
+        .nav-btn.disabled {
+            background-color: #333;
+            color: #666;
+            cursor: not-allowed;
+            pointer-events: none;
+            border: 1px solid #444;
+        }
+
+        .page-indicator {
+            color: #aaa;
+            font-size: 0.9rem;
+            min-width: 80px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Slide 控制開關 -->
+    <input type="radio" name="slides" id="slide1" checked>
+    <input type="radio" name="slides" id="slide2">
+    <input type="radio" name="slides" id="slide3">
+    <input type="radio" name="slides" id="slide4">
+    <input type="radio" name="slides" id="slide5">
+    <input type="radio" name="slides" id="slide6">
+    <input type="radio" name="slides" id="slide7">
+
+    <!-- Slide 1: 大綱 -->
+    <div class="slide-container slide-1">
+        <div>
+            <h1>中階第 1 週：7 個步驟掌握藍調音階</h1>
+            <p style="color: #888; margin-bottom: 20px;">參考「金賢講音樂工作室」系統 · 大/小調藍調音階地圖</p>
+            <div class="highlight-box">
+                <p><strong>分類項目：</strong>中階和聲與即興靈魂</p>
+                <p><strong>教學核心：</strong>小調藍調 (♭5) 與 大調藍調 (♭3) 聲響對比、CAGED Pattern 把位銜接與 12 Bar Blues 即興</p>
+                <p><strong>實作重點：</strong>切換 12 調與大/小調雙模式，推算全指板 Pattern 1-5、微音程推音 (Bending) 與 Call & Response 句型</p>
+            </div>
+        </div>
+        <div class="controls">
+            <span class="nav-btn disabled">上一頁</span>
+            <span class="page-indicator">Slide 1 / 7</span>
+            <label for="slide2" class="nav-btn">下一頁</label>
+        </div>
+    </div>
+
+    <!-- Slide 2: 步驟 1 & 2 -->
+    <div class="slide-container slide-2">
+        <div>
+            <h2>步驟 1 & 2：小調藍調 vs 大調藍調音階對比</h2>
+            <div class="card-grid">
+                <div class="card">
+                    <h3>1. 小調藍調音階 (Minor Blues Scale)</h3>
+                    <p>• <b>音程公式：</b> 1 — ♭3 — 4 — <span class="badge blue-note-badge">♭5</span> — 5 — ♭7</p>
+                    <p>• <b>A Minor Blues：</b> A — C — D — <span class="badge blue-note-badge">E♭</span> — E — G</p>
+                    <p>• <b>靈魂音符：</b> <span class="badge blue-note-badge">♭5 ( Blue Note )</span></p>
+                    <p>• <b>聲響聽感：</b> 濃厚、憂鬱、帶有強烈張力與碰撞感。</p>
+                </div>
+                <div class="card">
+                    <h3>2. 大調藍調音階 (Major Blues Scale)</h3>
+                    <p>• <b>音程公式：</b> 1 — 2 — <span class="badge blue-note-badge">♭3</span> — 3 — 5 — 6</p>
+                    <p>• <b>A Major Blues：</b> A — B — <span class="badge blue-note-badge">C</span> — C# — E — F#</p>
+                    <p>• <b>靈魂音符：</b> <span class="badge blue-note-badge">♭3 ( Blue Note )</span></p>
+                    <p>• <b>聲響聽感：</b> 明亮、甜美、鄉村 (Country) 與靈魂藍調的標誌色彩。</p>
+                </div>
+            </div>
+            <div class="highlight-box">
+                <p><strong>關鍵解說：</strong>大調藍調音階本質為「大調五聲 (1-2-3-5-6)」加上小三度音 <span class="badge blue-note-badge">♭3</span> 作為半音經過音 (Passing Tone)，並常快速半音滑音 (Slide) 或推音解走向 3 度音。</p>
+            </div>
+        </div>
+        <div class="controls">
+            <label for="slide1" class="nav-btn">上一頁</label>
+            <span class="page-indicator">Slide 2 / 7</span>
+            <label for="slide3" class="nav-btn">下一頁</label>
+        </div>
+    </div>
+
+    <!-- Slide 3: 步驟 3 - 動態互動指板 (包含大/小調切換) -->
+    <div class="slide-container slide-3">
+        <div>
+            <h2>步驟 3：互動藍調音階圖解 (全指板指法圖)</h2>
+            
+            <div class="fretboard-control-panel">
+                <div class="control-group">
+                    <label for="scaleTypeSelect">音階種類：</label>
+                    <select id="scaleTypeSelect">
+                        <option value="minor" selected>小調藍調 (1, ♭3, 4, ♭5, 5, ♭7)</option>
+                        <option value="major">大調藍調 (1, 2, ♭3, 3, 5, 6)</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label for="rootSelect">調性 (Root)：</label>
+                    <select id="rootSelect">
+                        <option value="A" selected>A</option>
+                        <option value="A#/Bb">A# / Bb</option>
+                        <option value="B">B</option>
+                        <option value="C">C</option>
+                        <option value="C#/Db">C# / Db</option>
+                        <option value="D">D</option>
+                        <option value="D#/Eb">D# / Eb</option>
+                        <option value="E">E</option>
+                        <option value="F">F</option>
+                        <option value="F#/Gb">F# / Gb</option>
+                        <option value="G">G</option>
+                        <option value="G#/Ab">G# / Ab</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label for="patternSelect">高亮把位：</label>
+                    <select id="patternSelect">
+                        <option value="ALL" selected>顯示全指板 Pattern 1-5</option>
+                        <option value="1">Pattern 1 (C Shape)</option>
+                        <option value="2">Pattern 2 (A Shape)</option>
+                        <option value="3">Pattern 3 (G Shape)</option>
+                        <option value="4">Pattern 4 (E Shape)</option>
+                        <option value="5">Pattern 5 (D Shape)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="canvas-container">
+                <canvas id="fretboardCanvas" width="900" height="220"></canvas>
+            </div>
+
+            <div class="legend-bar">
+                <div class="legend-item"><span class="dot-sample" style="background: #ff4d4d;"></span> 根音 (Root / 1)</div>
+                <div class="legend-item"><span class="dot-sample" style="background: #4da6ff;"></span> <span id="legendBlueNote">♭5 (Blue Note)</span></div>
+                <div class="legend-item"><span class="dot-sample" style="background: #ffffff; border:1px solid #000;"></span> <span id="legendOtherNotes">音階其他音 (♭3, 4, 5, ♭7)</span></div>
+            </div>
+        </div>
+        <div class="controls">
+            <label for="slide2" class="nav-btn">上一頁</label>
+            <span class="page-indicator">Slide 3 / 7</span>
+            <label for="slide4" class="nav-btn">下一頁</label>
+        </div>
+    </div>
+
+    <!-- Slide 4: 步驟 4 - 把位對照表 -->
+    <div class="slide-container slide-4">
+        <div>
+            <h2>步驟 4：CAGED 5 大手型與 Pattern 對應關係</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>指法型態</th>
+                        <th>對應 CAGED 手型</th>
+                        <th>主根音 (Root) 所在琴弦</th>
+                        <th>音階結構特點</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><b>Pattern 1</b></td>
+                        <td><span class="badge">C 手型</span> C Pattern</td>
+                        <td>第 5 弦 & 第 2 弦</td>
+                        <td>把位緊湊，以第 5 弦根音為核心向高音弦延伸。</td>
+                    </tr>
+                    <tr>
+                        <td><b>Pattern 2</b></td>
+                        <td><span class="badge">A 手型</span> A Pattern</td>
+                        <td>第 5 弦 & 第 3 弦</td>
+                        <td>極度常用的箱型指法，橫跨第 5 弦到高音弦區域。</td>
+                    </tr>
+                    <tr>
+                        <td><b>Pattern 3</b></td>
+                        <td><span class="badge">G 手型</span> G Pattern</td>
+                        <td>第 6 弦 & 第 3 弦 & 第 1 弦</td>
+                        <td>涵蓋第 6 弦與第 1 弦低/高音同名根音，跨度較大。</td>
+                    </tr>
+                    <tr>
+                        <td><b>Pattern 4</b></td>
+                        <td><span class="badge">E 手型</span> E Pattern</td>
+                        <td>第 6 弦 & 第 4 弦 & 第 1 弦</td>
+                        <td>最直覺的封閉和弦型態，Solo 與藍調即興常用大本營。</td>
+                    </tr>
+                    <tr>
+                        <td><b>Pattern 5</b></td>
+                        <td><span class="badge">D 手型</span> D Pattern</td>
+                        <td>第 4 弦 & 第 2 弦</td>
+                        <td>高音區塊銜接點，連接 Pattern 4 與回到高八度 Pattern 1。</td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="highlight-box">
+                <p><strong>口訣記憶：</strong></p>
+                <p>• 小調藍調：<b>♭5 音</b> 永遠緊鄰在 4 度音右側（高 1 品）與 5 度音左側（低 1 品）之間。</p>
+                <p>• 大調藍調：<b>♭3 音</b> 永遠緊鄰在 2 度音右側（高 1 品）與 3 度音左側（低 1 品）之間。</p>
+            </div>
+        </div>
+        <div class="controls">
+            <label for="slide3" class="nav-btn">上一頁</label>
+            <span class="page-indicator">Slide 4 / 7</span>
+            <label for="slide5" class="nav-btn">下一頁</label>
+        </div>
+    </div>
+
+    <!-- Slide 5: 步驟 5 - 推音與微音程 -->
+    <div class="slide-container slide-5">
+        <div>
+            <h2>步驟 5：藍調靈魂 —— 推音 (Bending) 與微音程</h2>
+            <div class="card-grid">
+                <div class="card">
+                    <h3>1. 小調藍調推音技巧</h3>
+                    <p>• 在 <b>♭3 音</b> 微推約 1/4 音，創造小調與大調間的模糊聽感。</p>
+                    <p>• 從 <b>4 度音</b> 推半音直達 ♭5 音，創造強烈拉扯張力。</p>
+                </div>
+                <div class="card">
+                    <h3>2. 大調藍調推音/滑音技巧</h3>
+                    <p>• 從 <b>♭3 音</b> 半音快速滑音 (Slide) 或推音至 <b>3 度音</b>。</p>
+                    <p>• 從 <b>2 度音</b> 推全音至 <b>3 度音</b>，展現鄉村/搖滾藍調特有的甜美線條。</p>
+                </div>
+            </div>
+            <div class="highlight-box">
+                <p><strong>演奏技巧：</strong>靈活運用 Hammer-on (擊音) 與 Pull-off (勾音) 穿梭於 Blue Note 之間，能大幅增加語句的滑順度。</p>
+            </div>
+        </div>
+        <div class="controls">
+            <label for="slide4" class="nav-btn">上一頁</label>
+            <span class="page-indicator">Slide 5 / 7</span>
+            <label for="slide6" class="nav-btn">下一頁</label>
+        </div>
+    </div>
+
+    <!-- Slide 6: 步驟 6 - 12 Bar Blues 和聲 -->
+    <div class="slide-container slide-6">
+        <div>
+            <h2>步驟 6：12 小節藍調 (12-Bar Blues) 和聲對應</h2>
+            <p>12-Bar Blues 採用屬七和弦 (Dominant 7th) 進行：</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>小節</th>
+                        <th>1 - 4 小節</th>
+                        <th>5 - 6 小節</th>
+                        <th>7 - 8 小節</th>
+                        <th>9 - 10 小節</th>
+                        <th>11 - 12 小節 (Turnaround)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><b>A Blues</b></td>
+                        <td>A7</td>
+                        <td>D7</td>
+                        <td>A7</td>
+                        <td>E7 ➔ D7</td>
+                        <td>A7 ➔ E7</td>
+                    </tr>
+                    <tr>
+                        <td><b>級數</b></td>
+                        <td>I7</td>
+                        <td>IV7</td>
+                        <td>I7</td>
+                        <td>V7 ➔ IV7</td>
+                        <td>I7 ➔ V7</td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="highlight-box">
+                <p><strong>和聲混搭秘訣 (Major & Minor Mix)：</strong>大師級即興技巧會在 I7 和弦彈奏「大調藍調音階 (Major Blues)」，並在 IV7 與 V7 和弦切換至「小調藍調音階 (Minor Blues)」，產生極具層次的色彩轉折。</p>
+            </div>
+        </div>
+        <div class="controls">
+            <label for="slide5" class="nav-btn">上一頁</label>
+            <span class="page-indicator">Slide 6 / 7</span>
+            <label for="slide7" class="nav-btn">下一頁</label>
+        </div>
+    </div>
+
+    <!-- Slide 7: 步驟 7 - 即興演練 -->
+    <div class="slide-container slide-7">
+        <div>
+            <h2>步驟 7：Call & Response 呼應即興演練</h2>
+            <div class="card-grid">
+                <div class="card">
+                    <h3>1. 呼應句型構建</h3>
+                    <p>• <b>問句 (Call)：</b> 使用含 ♭5 或 ♭3 的語句創造張力。</p>
+                    <p>• <b>答句 (Response)：</b> 釋放張力，穩定落地於根音 (1) 或五度音 (5)。</p>
+                </div>
+                <div class="card">
+                    <h3>2. 課後練習目標</h3>
+                    <p>• <b>速度：</b> BPM 65 - 85 (Shuffle 節奏)。</p>
+                    <p>• <b>雙模式對比：</b> 熟練在大調藍調與小調藍調之間做箱型切換。</p>
+                </div>
+            </div>
+            <div class="highlight-box">
+                <p><strong>課後實作作業：</strong></p>
+                <p>1. 切換選單至「大調藍調」，觀察 Pattern 1 至 Pattern 5 中 <span class="badge blue-note-badge">♭3</span> 音的分佈。</p>
+                <p>2. 搭配 A Blues Backing Track，在前 4 小節用 A Major Blues，第 5-6 小節切換成 A Minor Blues 進行即興演練。</p>
+            </div>
+        </div>
+        <div class="controls">
+            <label for="slide6" class="nav-btn">上一頁</label>
+            <span class="page-indicator">Slide 7 / 7</span>
+            <span class="nav-btn disabled">下一頁</span>
+        </div>
+    </div>
+
+    <!-- Canvas 指板繪製腳本 -->
+    <script>
+        const canvas = document.getElementById('fretboardCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const notes = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+        // 六弦吉他標準調音 (從第6弦到第1弦: E, A, D, G, B, E)
+        const stringOpenNotes = [4, 9, 2, 7, 11, 4];
+
+        // 音階半音音程配置
+        // Minor Blues: 0 (1), 3 (b3), 5 (4), 6 (b5), 7 (5), 10 (b7)
+        // Major Blues: 0 (1), 2 (2), 3 (b3), 4 (3), 7 (5), 9 (6)
+        const scaleConfigs = {
+            minor: {
+                intervals: [0, 3, 5, 6, 7, 10],
+                blueNoteInterval: 6,
+                labels: { 0: "R", 3: "♭3", 5: "4", 6: "♭5", 7: "5", 10: "♭7" },
+                blueNoteText: "♭5 (Blue Note)",
+                otherNotesText: "音階其他音 (♭3, 4, 5, ♭7)"
+            },
+            major: {
+                intervals: [0, 2, 3, 4, 7, 9],
+                blueNoteInterval: 3,
+                labels: { 0: "R", 2: "2", 3: "♭3", 4: "3", 7: "5", 9: "6" },
+                blueNoteText: "♭3 (Blue Note)",
+                otherNotesText: "音階其他音 (2, 3, 5, 6)"
+            }
+        };
+
+        // CAGED Pattern 箱型範圍
+        const patternRanges = {
+            1: { min: -1, max: 3 },
+            2: { min: 2, max: 5 },
+            3: { min: 4, max: 8 },
+            4: { min: 7, max: 10 },
+            5: { min: 9, max: 13 }
+        };
+
+        // 繪製參數
+        const numFrets = 15;
+        const numStrings = 6;
+        const startX = 40;
+        const startY = 40;
+        const fretWidth = 55;
+        const stringSpacing = 24;
+
+        function getNoteIndex(noteName) {
+            const cleanName = noteName.split('/')[0];
+            return notes.indexOf(cleanName);
+        }
+
+        function isFretInPattern(fret, patternNum, string5RootFret) {
+            const range = patternRanges[patternNum];
+            if (!range) return true;
+
+            for (let oct = -1; oct <= 1; oct++) {
+                let baseRoot = string5RootFret + oct * 12;
+                let minFret = baseRoot + range.min;
+                let maxFret = baseRoot + range.max;
+
+                if (fret === 0) {
+                    if (minFret <= 0 && maxFret >= 0) return true;
+                } else {
+                    if (fret >= minFret && fret <= maxFret) return true;
+                }
+            }
+            return false;
+        }
+
+        function drawFretboard() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const scaleType = document.getElementById('scaleTypeSelect').value;
+            const rootName = document.getElementById('rootSelect').value;
+            const targetPattern = document.getElementById('patternSelect').value;
+            const rootIndex = getNoteIndex(rootName);
+
+            const currentScale = scaleConfigs[scaleType];
+
+            // 更新下方 Legend 提示
+            document.getElementById('legendBlueNote').innerText = currentScale.blueNoteText;
+            document.getElementById('legendOtherNotes').innerText = currentScale.otherNotesText;
+
+            // 1. 繪製琴板底色
+            ctx.fillStyle = '#222222';
+            ctx.fillRect(startX, startY, numFrets * fretWidth, (numStrings - 1) * stringSpacing);
+
+            // 2. 繪製琴格線 (Frets)
+            ctx.strokeStyle = '#666666';
+            ctx.lineWidth = 2;
+            for (let i = 0; i <= numFrets; i++) {
+                const x = startX + i * fretWidth;
+                ctx.beginPath();
+                ctx.moveTo(x, startY);
+                ctx.lineTo(x, startY + (numStrings - 1) * stringSpacing);
+                ctx.stroke();
+
+                // 琴頭 (0格)
+                if (i === 0) {
+                    ctx.strokeStyle = '#aaaaaa';
+                    ctx.lineWidth = 5;
+                    ctx.beginPath();
+                    ctx.moveTo(x, startY);
+                    ctx.lineTo(x, startY + (numStrings - 1) * stringSpacing);
+                    ctx.stroke();
+                    ctx.lineWidth = 2;
+                    ctx.strokeStyle = '#666666';
+                }
+
+                // 品位數字
+                ctx.fillStyle = '#888888';
+                ctx.font = '11px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(i, x - (i === 0 ? 0 : fretWidth / 2), startY - 10);
+            }
+
+            // 品位記號點
+            const markerFrets = [3, 5, 7, 9, 12, 15];
+            ctx.fillStyle = '#444444';
+            markerFrets.forEach(fret => {
+                if (fret <= numFrets) {
+                    const x = startX + (fret - 0.5) * fretWidth;
+                    if (fret === 12) {
+                        ctx.beginPath();
+                        ctx.arc(x, startY + (numStrings - 1) * stringSpacing + 18, 4, 0, Math.PI * 2);
+                        ctx.arc(x, startY + (numStrings - 1) * stringSpacing + 28, 4, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else {
+                        ctx.beginPath();
+                        ctx.arc(x, startY + (numStrings - 1) * stringSpacing + 22, 4, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+            });
+
+            // 3. 繪製琴弦 (Strings)
+            for (let s = 0; s < numStrings; s++) {
+                const y = startY + s * stringSpacing;
+                ctx.strokeStyle = '#888888';
+                ctx.lineWidth = 1 + s * 0.4;
+                ctx.beginPath();
+                ctx.moveTo(startX, y);
+                ctx.lineTo(startX + numFrets * fretWidth, y);
+                ctx.stroke();
+            }
+
+            // 計算當前調性在第5弦上的根音品位 (Pattern 1 基準點)
+            let string5RootFret = (rootIndex - stringOpenNotes[1] + 12) % 12;
+            
+            // 4. 標示音階點位 (Dots)
+            for (let s = 0; s < numStrings; s++) {
+                const openNoteIndex = stringOpenNotes[s];
+
+                for (let f = 0; f <= numFrets; f++) {
+                    const currentNoteIndex = (openNoteIndex + f) % 12;
+                    const interval = (currentNoteIndex - rootIndex + 12) % 12;
+
+                    if (currentScale.intervals.includes(interval)) {
+                        let alpha = 1.0;
+
+                        if (targetPattern !== 'ALL') {
+                            const pNum = parseInt(targetPattern);
+                            const inPattern = isFretInPattern(f, pNum, string5RootFret);
+                            if (!inPattern) {
+                                alpha = 0.12;
+                            }
+                        }
+
+                        const cx = f === 0 ? startX - 15 : startX + (f - 0.5) * fretWidth;
+                        const cy = startY + (numStrings - 1 - s) * stringSpacing;
+
+                        ctx.save();
+                        ctx.globalAlpha = alpha;
+
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, 11, 0, Math.PI * 2);
+
+                        if (interval === 0) {
+                            // 根音 R (紅色)
+                            ctx.fillStyle = '#ff4d4d';
+                            ctx.fill();
+                            ctx.fillStyle = '#ffffff';
+                        } else if (interval === currentScale.blueNoteInterval) {
+                            // Blue Note (藍色: 小調為 b5, 大調為 b3)
+                            ctx.fillStyle = '#4da6ff';
+                            ctx.fill();
+                            ctx.fillStyle = '#ffffff';
+                        } else {
+                            // 其他音 (白色)
+                            ctx.fillStyle = '#ffffff';
+                            ctx.fill();
+                            ctx.fillStyle = '#000000';
+                        }
+
+                        // 標籤文字
+                        ctx.font = 'bold 9px sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        
+                        let label = currentScale.labels[interval] || "";
+                        ctx.fillText(label, cx, cy);
+                        ctx.restore();
+                    }
+                }
+            }
+
+            // 5. 繪製頂部 Pattern 標籤位置提示
+            drawPatternLabels(string5RootFret, targetPattern);
+        }
+
+        function drawPatternLabels(p1StartFret, targetPattern) {
+            const patterns = [
+                { num: 1, offset: 1, name: "Pattern 1" },
+                { num: 2, offset: 3, name: "Pattern 2" },
+                { num: 3, offset: 6, name: "Pattern 3" },
+                { num: 4, offset: 8, name: "Pattern 4" },
+                { num: 5, offset: 11, name: "Pattern 5" }
+            ];
+
+            patterns.forEach(p => {
+                let centerFret = p1StartFret + p.offset;
+                while (centerFret > numFrets) centerFret -= 12;
+                while (centerFret <= 0) centerFret += 12;
+
+                if (centerFret > 0 && centerFret <= numFrets) {
+                    const x = startX + (centerFret - 0.5) * fretWidth;
+                    const y = startY + (numStrings - 1) * stringSpacing + 38;
+
+                    ctx.save();
+                    if (targetPattern !== 'ALL' && parseInt(targetPattern) !== p.num) {
+                        ctx.globalAlpha = 0.25;
+                    }
+
+                    ctx.fillStyle = '#ffb84d';
+                    ctx.font = 'bold 11px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`P${p.num}`, x, y);
+                    ctx.restore();
+                }
+            });
+        }
+
+        // 監聽選單切換
+        document.getElementById('scaleTypeSelect').addEventListener('change', drawFretboard);
+        document.getElementById('rootSelect').addEventListener('change', drawFretboard);
+        document.getElementById('patternSelect').addEventListener('change', drawFretboard);
+
+        // 初始繪製
+        window.onload = drawFretboard;
+    </script>
+</body>
+</html>
