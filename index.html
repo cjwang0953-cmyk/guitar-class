@@ -139,6 +139,13 @@ section{margin-top:44px}
 .check-list li::before{content:"✓";flex:none;width:20px;height:20px;border-radius:6px;background:var(--teal-soft);color:var(--teal);display:grid;place-items:center;font-size:.75rem;font-weight:900;margin-top:2px}
 .detail .warn{background:var(--amber-soft);border-radius:12px;padding:12px 14px;font-size:.87rem;margin-top:16px}
 .detail .warn b{color:var(--amber)}
+.time-card{margin-top:20px;border:1px solid color-mix(in srgb,var(--teal) 40%,transparent);background:var(--teal-soft);border-radius:14px;padding:18px}
+.time-card h4{color:var(--teal);font-size:1.05rem;margin-bottom:10px}
+.time-card .tc-rule{background:var(--teal);color:#fff;border-radius:10px;padding:12px 14px;font-weight:700;line-height:1.7}
+.time-card ul{margin-top:12px}
+.time-card .tc-feel{background:var(--amber-soft);border-radius:10px;padding:12px 14px;margin-top:12px;font-size:.9rem}
+.time-card .tc-feel b{color:var(--amber)}
+.time-card .tc-quote{margin:12px 0 0;font-weight:700;color:var(--amber)}
 
 /* tools */
 .tools{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
@@ -431,7 +438,16 @@ var WEEKS = [
   core:["基本音符長度與休止符的倍數關係","拍號的含義：每小節的拍數與計拍單位音符","4/4 拍正拍、反拍與常見節奏型態"],
   menu:[["音符長度對照複誦（全音符到十六分音符）","5 分","—"],["4/4 拍節拍器數拍＋視譜卡點練習","8 分","70 BPM"],["常見刷奏型態與台灣常用節奏範例跟刷","7 分","70 BPM"]],
   checks:["能說出音符長度之間的倍數關係","看到拍號能說出每小節幾拍、以什麼音符計拍","跟著節拍器在 4/4 拍刷完一組節奏型態不掉拍"],
-  warn:"常見錯誤：只靠感覺刷、不數拍。先把正拍與反拍數清楚，節奏型態才卡得準；遇到休止符與附點音符，更要把拍子數滿。", mins:20, bpm:"70"},
+  warn:"常見錯誤：只靠感覺刷、不數拍。先把正拍與反拍數清楚，節奏型態才卡得準；遇到休止符與附點音符，更要把拍子數滿。", mins:20, bpm:"70",
+  extra:'<div class="time-card"><h4>拍號怎麼看，一句話就夠</h4>'+
+    '<div class="tc-rule">上面：一個小節數到幾<br>下面：用哪一種音符來數</div>'+
+    '<ul><li><b>4/4 先這樣看：</b>四分音符 = 1 拍，拍一下</li>'+
+    '<li>二分音符 = 2 拍，佔兩下</li>'+
+    '<li>全音符 = 4 拍，佔滿 1、2、3、4</li></ul>'+
+    '<div class="tc-feel"><b>3/4 和 6/8，長度一樣，感覺不同</b><br>'+
+    '3/4：1、2、3 — 三個大步<br>6/8：1-2-3、4-5-6 — 兩個大步，像搖船</div>'+
+    '<p style="margin:12px 0 0"><b>課堂 30 秒練習：</b>四分音符每下拍手；全音符只拍第 1 下，2、3、4 只數不出聲。身體記住，就不混了。</p>'+
+    '<p class="tc-quote">「上面決定數到幾，下面決定用什麼數。」</p></div>'},
  {n:5, phase:2, title:"五度圈推導", tag:"五度圈", outcome:"理解五度圈如何由完全五度上行排列，並推出各調的升記號與關係小調。",
   core:["順時針為完全五度（P5）上行，逆時針看則是完全四度（P4）","每往順時針推進一個調，該大調音階的第 7 音升半音","升記號固定順序：♯F → ♯C → ♯G → ♯D → ♯A → ♯E → ♯B"],
   menu:[["五度圈順時針默寫：C → G → D → A → E → B","7 分","—"],["對照推導各調組成音與關係小調","7 分","—"],["升記號順序複誦＋標記調號位置","6 分","—"]],
@@ -622,7 +638,7 @@ function showDetail(n){
       '<h4 style="margin-top:18px">過關檢核（3 項全過再進下一週）</h4><ul class="check-list">'+ w.checks.map(function(c){return '<li>'+c+'</li>';}).join('') +'</ul></div>'+
       '<div><h4>練習菜單（每天 '+w.mins+' 分鐘）</h4><table class="menu-table"><tr><th>項目</th><th>時間</th><th>速度</th></tr>'+menuRows+'</table>'+
       '<div class="warn"><b>老師提醒：</b>'+w.warn+'</div></div>'+
-    '</div>'+
+    '</div>'+(w.extra||'')+
     '<div style="margin-top:18px;display:flex;gap:8px;flex-wrap:wrap">'+
       '<button class="btn '+(done[n]?'btn-line':'btn-teal')+'" type="button" id="detailToggle">'+(done[n]?'取消標記完成':'✓ 標記本週完成')+'</button>'+
       '<a class="btn btn-orig" href="https://cjwang0953-cmyk.github.io/guitar-class/week'+n+'.html" target="_blank" rel="noopener">開啟第 '+n+' 週原講義 ↗</a>'+
